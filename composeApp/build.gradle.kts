@@ -8,6 +8,11 @@ plugins {
 kotlin {
     jvm("desktop")
 
+    // Allow experimental Material3 API usage across all source sets
+    sourceSets.all {
+        languageSettings.optIn("androidx.compose.material3.ExperimentalMaterial3Api")
+    }
+
     sourceSets {
         val desktopMain by getting
 
