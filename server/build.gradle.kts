@@ -35,4 +35,6 @@ dependencies {
 
     testImplementation(libs.kotlin.test)
     testImplementation(libs.ktor.server.test)
+    testImplementation(libs.ktor.client.content.negotiation)
+    testImplementation("com.h2database:h2:2.2.224")
 }
