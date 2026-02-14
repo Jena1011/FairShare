@@ -12,8 +12,9 @@ import com.fairshare.data.ApiClient
 import com.fairshare.data.AuthManager
 import com.fairshare.shared.model.PledgeDto
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(onBack: () -> Unit) {
+fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
     var pledges by remember { mutableStateOf<List<PledgeDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 
@@ -23,8 +24,16 @@ fun ProfileScreen(onBack: () -> Unit) {
     }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text("個人頁面") },
-            navigationIcon = { TextButton(onClick = onBack) { Text("返回") } })
+        TopAppBar(
+            title = { Text("個人頁面") },
+            navigationIcon = { TextButton(onClick = onBack) { Text("返回") } },
+            actions = {
+                TextButton(onClick = {
+                    AuthManager.logout()
+                    onLogout()
+                }) { Text("登出") }
+            },
+        )
     }) { padding ->
         if (loading) {
             Box(Modifier.fillMaxSize().padding(padding)) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }

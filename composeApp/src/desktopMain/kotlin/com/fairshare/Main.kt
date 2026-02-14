@@ -34,7 +34,10 @@ fun main() = application {
                     proposalId = screen.proposalId, onBack = ::goBack,
                     onSuccess = ::goBack,
                 )
-                is Screen.Profile -> ProfileScreen(onBack = ::goBack)
+                is Screen.Profile -> ProfileScreen(
+                    onBack = ::goBack,
+                    onLogout = { navStack.clear(); currentScreen = Screen.IssueList },
+                )
                 is Screen.SettlementResult -> SettlementResultScreen(
                     proposalId = screen.proposalId, onBack = ::goBack,
                 )

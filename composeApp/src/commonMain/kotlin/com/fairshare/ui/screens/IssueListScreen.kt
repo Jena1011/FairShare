@@ -25,6 +25,9 @@ fun IssueListScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showLoginDialog by remember { mutableStateOf(false) }
+    val isLoggedIn by remember { derivedStateOf { AuthManager.isLoggedIn() } }
+    val currentUser by AuthManager.currentUser
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -47,7 +50,18 @@ fun IssueListScreen(
             TopAppBar(
                 title = { Text("FairShare") },
                 actions = {
-                    TextButton(onClick = onProfileClick) { Text("個人") }
+                    if (isLoggedIn) {
+                        currentUser?.let { user ->
+                            Text(
+                                user.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(end = 4.dp),
+                            )
+                        }
+                        TextButton(onClick = onProfileClick) { Text("個人") }
+                    } else {
+                        TextButton(onClick = { showLoginDialog = true }) { Text("登入") }
+                    }
                 }
             )
         },
@@ -88,6 +102,13 @@ fun IssueListScreen(
                 showCreateDialog = false
                 reloadIssues()
             },
+        )
+    }
+
+    if (showLoginDialog) {
+        LoginDialog(
+            onDismiss = { showLoginDialog = false },
+            onLoggedIn = { showLoginDialog = false },
         )
     }
 }
@@ -180,6 +201,69 @@ private fun CreateIssueDialog(
             TextButton(onClick = onDismiss, enabled = !submitting) {
                 Text("取消")
             }
+        },
+    )
+}
+
+@Composable
+private fun LoginDialog(
+    onDismiss: () -> Unit,
+    onLoggedIn: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var submitting by remember { mutableStateOf(false) }
+    var dialogError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    AlertDialog(
+        onDismissRequest = { if (!submitting) onDismiss() },
+        title = { Text("登入") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("輸入名稱即可登入（實驗模式）", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("名稱") },
+                    singleLine = true,
+                    enabled = !submitting,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (dialogError != null) {
+                    Text(
+                        dialogError!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    submitting = true
+                    dialogError = null
+                    scope.launch {
+                        try {
+                            ApiClient.devLogin(name)
+                            onLoggedIn()
+                        } catch (e: Exception) {
+                            dialogError = e.message ?: "登入失敗"
+                            submitting = false
+                        }
+                    }
+                },
+                enabled = name.isNotBlank() && !submitting,
+            ) {
+                if (submitting) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("登入")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !submitting) { Text("取消") }
         },
     )
 }

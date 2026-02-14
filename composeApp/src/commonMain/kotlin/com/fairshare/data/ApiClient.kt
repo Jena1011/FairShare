@@ -7,7 +7,14 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+
+@Serializable
+private data class DevLoginRequest(val name: String)
+
+@Serializable
+private data class DevLoginResponse(val token: String, val userId: String)
 
 object ApiClient {
     private const val BASE_URL = "http://localhost:8080"
@@ -20,6 +27,21 @@ object ApiClient {
 
     private fun HttpRequestBuilder.withAuth() {
         AuthManager.token.value?.let { bearerAuth(it) }
+    }
+
+    suspend fun devLogin(name: String): UserDto {
+        val response: DevLoginResponse = client.post("$BASE_URL/auth/dev-login") {
+            contentType(ContentType.Application.Json)
+            setBody(DevLoginRequest(name))
+        }.body()
+        val user = UserDto(
+            id = response.userId,
+            name = name,
+            email = "${name.lowercase()}@dev.fairshare",
+            provider = "dev",
+        )
+        AuthManager.login(response.token, user)
+        return user
     }
 
     suspend fun getIssues(offset: Long = 0, limit: Int = 20): List<IssueDto> =
