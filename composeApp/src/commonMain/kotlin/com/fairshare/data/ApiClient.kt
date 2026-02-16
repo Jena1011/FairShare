@@ -20,6 +20,7 @@ object ApiClient {
     private const val BASE_URL = "http://localhost:8080"
 
     private val client = HttpClient {
+        expectSuccess = true
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true; isLenient = true })
         }
