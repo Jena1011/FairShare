@@ -1,6 +1,7 @@
 package com.fairshare.repository
 
 import com.fairshare.db.Pledges
+import com.fairshare.db.Proposals
 import com.fairshare.shared.model.PledgeDto
 import kotlinx.datetime.Clock
 import org.jetbrains.exposed.sql.*
@@ -13,8 +14,11 @@ class PledgeRepository {
     }
 
     fun findByUser(userId: UUID): List<PledgeDto> = transaction {
-        Pledges.selectAll().where { Pledges.userId eq userId }
-            .orderBy(Pledges.createdAt, SortOrder.DESC).map { it.toPledgeDto() }
+        (Pledges innerJoin Proposals)
+            .select(Pledges.columns + Proposals.title)
+            .where { Pledges.userId eq userId }
+            .orderBy(Pledges.createdAt, SortOrder.DESC)
+            .map { it.toPledgeDto(proposalTitle = it[Proposals.title]) }
     }
 
     fun findByUserAndProposal(userId: UUID, proposalId: UUID): PledgeDto? = transaction {
@@ -47,10 +51,10 @@ class PledgeRepository {
         }
     }
 
-    private fun ResultRow.toPledgeDto() = PledgeDto(
+    private fun ResultRow.toPledgeDto(proposalTitle: String? = null) = PledgeDto(
         id = this[Pledges.id].toString(), proposalId = this[Pledges.proposalId].toString(),
         userId = this[Pledges.userId].toString(), budgetCap = this[Pledges.budgetCap],
         personalCap = this[Pledges.personalCap], actualAmount = this[Pledges.actualAmount],
-        createdAt = this[Pledges.createdAt].toString(),
+        createdAt = this[Pledges.createdAt].toString(), proposalTitle = proposalTitle,
     )
 }

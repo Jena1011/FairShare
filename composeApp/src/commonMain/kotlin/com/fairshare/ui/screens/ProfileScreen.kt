@@ -122,7 +122,11 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
                 items(pledges) { pledge ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("方案 ID: ${pledge.proposalId.take(8)}...")
+                            Text(
+                                pledge.proposalTitle ?: "方案 ${pledge.proposalId.take(8)}...",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                             Text("預算上限: ${formatAmount(pledge.budgetCap)}")
                             Text("個人上限: ${formatAmount(pledge.personalCap)}")
                             pledge.actualAmount?.let { Text("實際支出: ${formatAmount(it)}") }

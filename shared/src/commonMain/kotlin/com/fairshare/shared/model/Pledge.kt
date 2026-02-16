@@ -11,4 +11,5 @@ data class PledgeDto(
     val personalCap: Long,
     val actualAmount: Long? = null,
     val createdAt: String,
+    val proposalTitle: String? = null,
 )
