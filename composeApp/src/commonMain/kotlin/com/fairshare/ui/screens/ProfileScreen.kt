@@ -7,19 +7,32 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fairshare.data.ApiClient
 import com.fairshare.data.AuthManager
+import com.fairshare.shared.model.IssueDto
 import com.fairshare.shared.model.PledgeDto
+import com.fairshare.shared.model.ProposalDto
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
+    var issues by remember { mutableStateOf<List<IssueDto>>(emptyList()) }
+    var proposals by remember { mutableStateOf<List<ProposalDto>>(emptyList()) }
     var pledges by remember { mutableStateOf<List<PledgeDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
-        try { pledges = ApiClient.getMyPledges() } catch (_: Exception) {}
+        val issuesDeferred = async { try { ApiClient.getMyIssues() } catch (_: Exception) { emptyList() } }
+        val proposalsDeferred = async { try { ApiClient.getMyProposals() } catch (_: Exception) { emptyList() } }
+        val pledgesDeferred = async { try { ApiClient.getMyPledges() } catch (_: Exception) { emptyList() } }
+        awaitAll(issuesDeferred, proposalsDeferred, pledgesDeferred)
+        issues = issuesDeferred.await()
+        proposals = proposalsDeferred.await()
+        pledges = pledgesDeferred.await()
         loading = false
     }
 
@@ -39,17 +52,72 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
             Box(Modifier.fillMaxSize().padding(padding)) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp)) {
+                // User info
                 item {
                     AuthManager.currentUser.value?.let { user ->
                         Text(user.name, style = MaterialTheme.typography.headlineSmall)
                         Text(user.email, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        HorizontalDivider()
                         Spacer(Modifier.height(16.dp))
                     }
-                    Text("我支持的方案", style = MaterialTheme.typography.titleMedium)
+                }
+
+                // My Issues section
+                item {
+                    Text("我提的議題", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (issues.isEmpty()) {
+                    item { Text("尚未建立任何議題", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                items(issues) { issue ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(issue.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            if (issue.tags.isNotEmpty()) {
+                                Text("標籤: ${issue.tags.joinToString(", ")}", style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Text("提案數: ${issue.proposalCount}", style = MaterialTheme.typography.bodyMedium)
+                            Text("建立時間: ${issue.createdAt.take(10)}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                // My Proposals section
+                item {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider()
+                    Spacer(Modifier.height(16.dp))
+                    Text("我提的解決方案", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (proposals.isEmpty()) {
+                    item { Text("尚未建立任何解決方案", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                items(proposals) { proposal ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(proposal.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text("狀態: ${proposal.status}", style = MaterialTheme.typography.bodyMedium)
+                            Text("支持人數: ${proposal.supporterCount}", style = MaterialTheme.typography.bodyMedium)
+                            Text("建立時間: ${proposal.createdAt.take(10)}", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                // My Pledges section
+                item {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider()
+                    Spacer(Modifier.height(16.dp))
+                    Text("我支持的方案", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                 }
                 if (pledges.isEmpty()) {
-                    item { Text("尚未支持任何方案") }
+                    item { Text("尚未支持任何方案", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 items(pledges) { pledge ->
                     Card(Modifier.fillMaxWidth()) {

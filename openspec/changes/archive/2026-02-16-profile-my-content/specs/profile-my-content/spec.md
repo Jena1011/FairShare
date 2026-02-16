@@ -1,0 +1,41 @@
+## ADDED Requirements
+
+### Requirement: Display user's created issues
+ProfileScreen SHALL display a "我提的議題" section listing all issues created by the current user.
+
+#### Scenario: User has created issues
+- **WHEN** user opens ProfileScreen and has created issues
+- **THEN** system displays each issue with its title, tags, proposal count, and creation date
+
+#### Scenario: User has no created issues
+- **WHEN** user opens ProfileScreen and has not created any issues
+- **THEN** system displays "尚未建立任何議題"
+
+### Requirement: Display user's created proposals
+ProfileScreen SHALL display a "我提的解決方案" section listing all proposals created by the current user.
+
+#### Scenario: User has created proposals
+- **WHEN** user opens ProfileScreen and has created proposals
+- **THEN** system displays each proposal with its title, status, supporter count, and creation date
+
+#### Scenario: User has no created proposals
+- **WHEN** user opens ProfileScreen and has not created any proposals
+- **THEN** system displays "尚未建立任何解決方案"
+
+### Requirement: Parallel data loading
+ProfileScreen SHALL fetch issues, proposals, and pledges concurrently on screen load.
+
+#### Scenario: Data loading in progress
+- **WHEN** ProfileScreen is loading data
+- **THEN** system displays a loading indicator until all three datasets are ready
+
+#### Scenario: Partial API failure
+- **WHEN** one of the API calls fails
+- **THEN** the failed section displays an empty list and the other sections display normally
+
+### Requirement: Section ordering
+ProfileScreen SHALL display sections in the order: user info → 我提的議題 → 我提的解決方案 → 我支持的方案.
+
+#### Scenario: All sections populated
+- **WHEN** user has issues, proposals, and pledges
+- **THEN** sections appear in order: issues first, proposals second, pledges third
