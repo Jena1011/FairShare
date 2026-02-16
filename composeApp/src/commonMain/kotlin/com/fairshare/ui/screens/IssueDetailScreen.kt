@@ -171,7 +171,8 @@ private fun CreateProposalDialog(
                     submitting = true
                     dialogError = null
                     val raw = if (deadlineInput.contains("T")) deadlineInput else "${deadlineInput}T23:59:00"
-                    val deadline = if (raw.endsWith("Z")) raw else "${raw}Z"
+                    val withSeconds = if (raw.matches(Regex(""".+T\d{2}:\d{2}$"""))) "${raw}:00" else raw
+                    val deadline = if (withSeconds.endsWith("Z")) withSeconds else "${withSeconds}Z"
                     scope.launch {
                         try {
                             ApiClient.createProposal(issueId, CreateProposalRequest(title, description, deadline))
