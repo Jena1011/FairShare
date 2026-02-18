@@ -13,7 +13,10 @@ data class CreateIssueRequest(
 data class CreateProposalRequest(
     val title: String,
     val description: String,
-    val deadline: String,
+    val fundingDeadline: String,
+    val executionType: ExecutionType = ExecutionType.PLATFORM_MANAGED,
+    val biddingDeadline: String? = null,
+    val votingDeadline: String? = null,
 )
 
 @Serializable
@@ -53,4 +56,49 @@ data class ProposalStatusDto(
     val supporterCount: Int,
     val estimatedTotal: Long,
     val iqrThreshold: Long,
+)
+
+// --- Bidding system request/response DTOs ---
+
+@Serializable
+data class CreateContractorRequest(
+    val displayName: String,
+    val type: ContractorType,
+    val description: String = "",
+)
+
+@Serializable
+data class UpdateContractorRequest(
+    val displayName: String? = null,
+    val description: String? = null,
+)
+
+@Serializable
+data class CreateBidRequest(
+    val proposalId: String,
+    val amount: Long,
+    val description: String,
+)
+
+@Serializable
+data class UpdateBidRequest(
+    val amount: Long? = null,
+    val description: String? = null,
+)
+
+@Serializable
+data class VoteBidRequest(
+    val bidId: String,
+)
+
+@Serializable
+data class SelectBidRequest(
+    val bidId: String,
+)
+
+@Serializable
+data class BiddingResultDto(
+    val proposalId: String,
+    val selectedBidId: String?,
+    val bids: List<BidDto>,
 )
