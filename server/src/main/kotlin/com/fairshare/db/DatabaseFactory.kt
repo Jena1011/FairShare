@@ -23,6 +23,6 @@ object DatabaseFactory {
             this.transactionIsolation = "TRANSACTION_REPEATABLE_READ"
         }
         Database.connect(HikariDataSource(config))
-        transaction { SchemaUtils.create(Users, Issues, Proposals, Pledges) }
+        transaction { SchemaUtils.create(Users, Issues, Proposals, Pledges, Contractors, Bids, BidVotes) }
     }
 }
