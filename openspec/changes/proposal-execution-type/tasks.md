@@ -31,11 +31,11 @@
 
 ## 5. Client Updates
 
-- [ ] 5.1 Update `ApiClient`: rename `deadline` → `fundingDeadline` in all request/response handling
-- [ ] 5.2 Update all screens referencing `deadline` → `fundingDeadline` (ProposalDetailScreen, PledgeScreen, SettlementResultScreen, etc.)
-- [ ] 5.3 Update `CreateProposalDialog`: add executionType radio group, conditional biddingDeadline/votingDeadline inputs, validation
-- [ ] 5.4 Add execution type label to proposal cards in IssueDetailScreen ("平台執行" / "公開招標")
-- [ ] 5.5 Verify `./gradlew :composeApp:build -x test` passes
+- [x] 5.1 Update `ApiClient`: rename `deadline` → `fundingDeadline` in all request/response handling
+- [x] 5.2 Update all screens referencing `deadline` → `fundingDeadline` (ProposalDetailScreen, PledgeScreen, SettlementResultScreen, etc.)
+- [x] 5.3 Update `CreateProposalDialog`: add executionType radio group, conditional biddingDeadline/votingDeadline inputs, validation
+- [x] 5.4 Add execution type label to proposal cards in IssueDetailScreen ("平台執行" / "公開招標")
+- [x] 5.5 Verify `./gradlew :composeApp:build -x test` passes
 
 ## 6. Verify
 

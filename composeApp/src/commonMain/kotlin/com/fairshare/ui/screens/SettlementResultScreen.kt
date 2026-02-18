@@ -34,7 +34,7 @@ fun SettlementResultScreen(proposalId: String, onBack: () -> Unit) {
         } else {
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 proposal?.let { p ->
-                    val isSuccess = p.status == ProposalStatus.SUCCESS
+                    val isSuccess = p.status != ProposalStatus.FUNDING_FAILED
                     Text(if (isSuccess) "募資成功" else "募資失敗",
                         style = MaterialTheme.typography.headlineLarge,
                         color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
