@@ -40,4 +40,4 @@
 ## 6. Verify
 
 - [x] 6.1 Full build: `./gradlew build`
-- [ ] 6.2 Start server and client, verify creating PLATFORM_MANAGED and OPEN_BID proposals works
+- [x] 6.2 Start server and client, verify creating PLATFORM_MANAGED and OPEN_BID proposals works
