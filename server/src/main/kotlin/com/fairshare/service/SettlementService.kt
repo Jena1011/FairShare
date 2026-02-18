@@ -2,6 +2,7 @@ package com.fairshare.service
 
 import com.fairshare.repository.PledgeRepository
 import com.fairshare.repository.ProposalRepository
+import com.fairshare.shared.model.ExecutionType
 import com.fairshare.shared.model.ProposalStatus
 import com.fairshare.shared.model.SettlementResultDto
 import com.fairshare.shared.model.PledgeResultDto
@@ -22,8 +23,8 @@ class SettlementService(
 
         val pledges = pledgeRepository.findByProposal(proposalId)
         if (pledges.isEmpty()) {
-            proposalRepository.updateStatus(proposalId, ProposalStatus.FAILED, 0L)
-            return SettlementResultDto(proposalId = proposalId.toString(), status = ProposalStatus.FAILED,
+            proposalRepository.updateStatus(proposalId, ProposalStatus.FUNDING_FAILED, 0L)
+            return SettlementResultDto(proposalId = proposalId.toString(), status = ProposalStatus.FUNDING_FAILED,
                 totalRaised = 0, threshold = 0, pledgeResults = emptyList())
         }
 
@@ -31,7 +32,15 @@ class SettlementService(
         val result = SettlementEngine.settle(inputs)
         val iqrMean = SettlementEngine.calculateIqrMean(inputs.map { it.budgetCap })
         val success = result.totalRaised >= iqrMean
-        val status = if (success) ProposalStatus.SUCCESS else ProposalStatus.FAILED
+        // On success: PLATFORM_MANAGED → EXECUTING, OPEN_BID → BIDDING
+        val status = if (success) {
+            when (proposal.executionType) {
+                ExecutionType.PLATFORM_MANAGED -> ProposalStatus.EXECUTING
+                ExecutionType.OPEN_BID -> ProposalStatus.BIDDING
+            }
+        } else {
+            ProposalStatus.FUNDING_FAILED
+        }
 
         val pledgeResults = pledges.map { pledge ->
             val actualAmount = if (success) result.payments[pledge.id] ?: 0L else 0L

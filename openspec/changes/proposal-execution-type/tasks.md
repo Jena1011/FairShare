@@ -10,24 +10,24 @@
 
 ## 2. Server DB Schema
 
-- [ ] 2.1 Extend Proposals table: rename `deadline` → `funding_deadline`, add `execution_type`, `bidding_deadline`, `voting_deadline`
-- [ ] 2.2 Add Contractors, Bids, BidVotes tables
-- [ ] 2.3 Register new tables in `DatabaseFactory.kt`
-- [ ] 2.4 Verify `./gradlew :server:build -x test` passes
+- [x] 2.1 Extend Proposals table: rename `deadline` → `funding_deadline`, add `execution_type`, `bidding_deadline`, `voting_deadline`
+- [x] 2.2 Add Contractors, Bids, BidVotes tables
+- [x] 2.3 Register new tables in `DatabaseFactory.kt`
+- [x] 2.4 Verify `./gradlew :server:build -x test` passes
 
 ## 3. Server Repository and Routes
 
-- [ ] 3.1 Update `ProposalRepository`: rename deadline mapping, add new field mapping in `toProposalDto()` and `create()`
-- [ ] 3.2 Add `findExpiredBidding()` and `findBiddingPastBiddingDeadline()` query methods to `ProposalRepository`
-- [ ] 3.3 Update `ProposalRoutes` create-proposal handler: parse `executionType`, `fundingDeadline`, `biddingDeadline`, `votingDeadline` with OPEN_BID validation
-- [ ] 3.4 Verify `./gradlew :server:build -x test` passes
+- [x] 3.1 Update `ProposalRepository`: rename deadline mapping, add new field mapping in `toProposalDto()` and `create()`
+- [x] 3.2 Add `findExpiredBidding()` and `findBiddingPastBiddingDeadline()` query methods to `ProposalRepository`
+- [x] 3.3 Update `ProposalRoutes` create-proposal handler: parse `executionType`, `fundingDeadline`, `biddingDeadline`, `votingDeadline` with OPEN_BID validation
+- [x] 3.4 Verify `./gradlew :server:build -x test` passes
 
 ## 4. Server Settlement Logic
 
-- [ ] 4.1 Update `SettlementService`: rename deadline references, transition to `EXECUTING` (PLATFORM_MANAGED) or `BIDDING` (OPEN_BID) on success; use `FUNDING_FAILED` on failure
-- [ ] 4.2 Update `SettlementScheduler`: rename deadline references (`fundingDeadline`)
-- [ ] 4.3 Fix existing tests to use renamed status values (`FUNDED`, `FUNDING_FAILED`)
-- [ ] 4.4 Verify `./gradlew :server:test` passes
+- [x] 4.1 Update `SettlementService`: rename deadline references, transition to `EXECUTING` (PLATFORM_MANAGED) or `BIDDING` (OPEN_BID) on success; use `FUNDING_FAILED` on failure
+- [x] 4.2 Update `SettlementScheduler`: rename deadline references (`fundingDeadline`)
+- [x] 4.3 Fix existing tests to use renamed status values (`FUNDED`, `FUNDING_FAILED`)
+- [x] 4.4 Verify `./gradlew :server:test` passes
 
 ## 5. Client Updates
 
