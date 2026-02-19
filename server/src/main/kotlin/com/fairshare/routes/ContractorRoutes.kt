@@ -18,6 +18,9 @@ fun Route.contractorRoutes(contractorRepository: ContractorRepository) {
             post {
                 val userId = UUID.fromString(call.principal<JWTPrincipal>()!!.userId())
                 val request = call.receive<CreateContractorRequest>()
+                if (request.displayName.isBlank()) {
+                    return@post call.respond(HttpStatusCode.BadRequest, mapOf("error" to "displayName is required"))
+                }
                 val contractor = contractorRepository.create(
                     ownerId = userId,
                     type = request.type,

@@ -21,4 +21,4 @@
 ## 4. Verify
 
 - [x] 4.1 Full build: `./gradlew build`
-- [ ] 4.2 Manual test: register contractor, view in profile, update contractor info
+- [x] 4.2 Manual test: register contractor, view in profile, update contractor info
