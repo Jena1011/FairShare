@@ -37,9 +37,13 @@ fun main() = application {
                 is Screen.Profile -> ProfileScreen(
                     onBack = ::goBack,
                     onLogout = { navStack.clear(); currentScreen = Screen.IssueList },
+                    onContractorRegistration = { navigateTo(Screen.ContractorRegistration) },
                 )
                 is Screen.SettlementResult -> SettlementResultScreen(
                     proposalId = screen.proposalId, onBack = ::goBack,
+                )
+                is Screen.ContractorRegistration -> ContractorRegistrationScreen(
+                    onBack = ::goBack,
                 )
             }
         }

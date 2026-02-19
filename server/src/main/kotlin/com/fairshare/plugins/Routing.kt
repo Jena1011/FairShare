@@ -12,6 +12,7 @@ fun Application.configureRouting(
     proposalRepository: ProposalRepository,
     pledgeRepository: PledgeRepository,
     settlementService: SettlementService,
+    contractorRepository: ContractorRepository,
 ) {
     routing {
         authRoutes(userRepository)
@@ -19,5 +20,6 @@ fun Application.configureRouting(
         proposalRoutes(proposalRepository, settlementService)
         pledgeRoutes(pledgeRepository, proposalRepository)
         userRoutes(userRepository, issueRepository, proposalRepository, pledgeRepository)
+        contractorRoutes(contractorRepository)
     }
 }

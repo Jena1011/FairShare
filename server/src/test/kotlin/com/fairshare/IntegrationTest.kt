@@ -50,7 +50,8 @@ class IntegrationTest {
         }
 
         configureSecurity()
-        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService)
+        val contractorRepository = ContractorRepository()
+        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository)
     }
 
     private fun ApplicationTestBuilder.jsonClient() = createClient {

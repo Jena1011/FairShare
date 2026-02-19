@@ -23,6 +23,7 @@ fun Application.module() {
     val issueRepository = IssueRepository()
     val proposalRepository = ProposalRepository()
     val pledgeRepository = PledgeRepository()
+    val contractorRepository = ContractorRepository()
     val paymentService = MockPaymentService()
     val settlementService = SettlementService(proposalRepository, pledgeRepository, paymentService)
 
@@ -36,7 +37,7 @@ fun Application.module() {
 
     configureSerialization()
     configureSecurity()
-    configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService)
+    configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository)
 
     val scheduler = SettlementScheduler(proposalRepository, settlementService)
     scheduler.start(this)

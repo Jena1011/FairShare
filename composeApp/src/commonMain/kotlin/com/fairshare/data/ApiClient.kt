@@ -77,4 +77,14 @@ object ApiClient {
 
     suspend fun getMyProposals(): List<ProposalDto> =
         client.get("$BASE_URL/users/me/proposals") { withAuth() }.body()
+
+    // Contractor API
+    suspend fun createContractor(request: CreateContractorRequest): ContractorDto =
+        client.post("$BASE_URL/contractors") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    suspend fun getMyContractors(): List<ContractorDto> =
+        client.get("$BASE_URL/contractors/me") { withAuth() }.body()
+
+    suspend fun updateContractor(id: String, request: UpdateContractorRequest): ContractorDto =
+        client.put("$BASE_URL/contractors/$id") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
 }
