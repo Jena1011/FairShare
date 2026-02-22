@@ -29,6 +29,7 @@ fun main() = application {
                     proposalId = screen.proposalId, onBack = ::goBack,
                     onPledgeClick = { navigateTo(Screen.Pledge(screen.proposalId)) },
                     onResultClick = { navigateTo(Screen.SettlementResult(screen.proposalId)) },
+                    onBidListClick = { navigateTo(Screen.BidList(screen.proposalId)) },
                 )
                 is Screen.Pledge -> PledgeScreen(
                     proposalId = screen.proposalId, onBack = ::goBack,
@@ -44,6 +45,16 @@ fun main() = application {
                 )
                 is Screen.ContractorRegistration -> ContractorRegistrationScreen(
                     onBack = ::goBack,
+                )
+                is Screen.BidSubmission -> BidSubmissionScreen(
+                    proposalId = screen.proposalId,
+                    onBack = ::goBack,
+                    onSuccess = ::goBack,
+                )
+                is Screen.BidList -> BidListScreen(
+                    proposalId = screen.proposalId,
+                    onBack = ::goBack,
+                    onSubmitBid = { navigateTo(Screen.BidSubmission(screen.proposalId)) },
                 )
             }
         }

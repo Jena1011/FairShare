@@ -24,8 +24,11 @@ fun Application.module() {
     val proposalRepository = ProposalRepository()
     val pledgeRepository = PledgeRepository()
     val contractorRepository = ContractorRepository()
+    val bidRepository = BidRepository()
+    val bidVoteRepository = BidVoteRepository()
     val paymentService = MockPaymentService()
     val settlementService = SettlementService(proposalRepository, pledgeRepository, paymentService)
+    val biddingService = BiddingService(bidRepository, bidVoteRepository, proposalRepository, pledgeRepository, contractorRepository)
 
     install(CORS) {
         anyHost()
@@ -37,8 +40,8 @@ fun Application.module() {
 
     configureSerialization()
     configureSecurity()
-    configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository)
+    configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository, bidRepository, biddingService)
 
-    val scheduler = SettlementScheduler(proposalRepository, settlementService)
+    val scheduler = SettlementScheduler(proposalRepository, settlementService, biddingService)
     scheduler.start(this)
 }

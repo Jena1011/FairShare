@@ -4,6 +4,7 @@ import com.fairshare.db.DatabaseFactory
 import com.fairshare.plugins.configureRouting
 import com.fairshare.plugins.configureSecurity
 import com.fairshare.repository.*
+import com.fairshare.service.BiddingService
 import com.fairshare.service.MockPaymentService
 import com.fairshare.service.SettlementService
 import com.fairshare.shared.model.*
@@ -51,7 +52,10 @@ class IntegrationTest {
 
         configureSecurity()
         val contractorRepository = ContractorRepository()
-        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository)
+        val bidRepository = BidRepository()
+        val bidVoteRepository = BidVoteRepository()
+        val biddingService = BiddingService(bidRepository, bidVoteRepository, proposalRepository, pledgeRepository, contractorRepository)
+        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository, bidRepository, biddingService)
     }
 
     private fun ApplicationTestBuilder.jsonClient() = createClient {

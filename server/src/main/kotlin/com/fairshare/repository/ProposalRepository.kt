@@ -73,6 +73,15 @@ class ProposalRepository {
         }.map { it.toProposalDto() }
     }
 
+    fun findExpiredVoting(): List<ProposalDto> = transaction {
+        val now = Clock.System.now()
+        Proposals.selectAll().where {
+            (Proposals.status eq ProposalStatus.BIDDING.name) and
+                (Proposals.votingDeadline.isNotNull()) and
+                (Proposals.votingDeadline lessEq now)
+        }.map { it.toProposalDto() }
+    }
+
     fun findByCreator(creatorId: UUID): List<ProposalDto> = transaction {
         Proposals.selectAll().where { Proposals.creatorId eq creatorId }
             .orderBy(Proposals.createdAt, SortOrder.DESC).map { it.toProposalDto() }

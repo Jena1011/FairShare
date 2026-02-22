@@ -87,4 +87,26 @@ object ApiClient {
 
     suspend fun updateContractor(id: String, request: UpdateContractorRequest): ContractorDto =
         client.put("$BASE_URL/contractors/$id") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    // Bidding API
+    suspend fun getBids(proposalId: String): List<BidDto> =
+        client.get("$BASE_URL/proposals/$proposalId/bids") { withAuth() }.body()
+
+    suspend fun createBid(proposalId: String, request: CreateBidRequest): BidDto =
+        client.post("$BASE_URL/proposals/$proposalId/bids") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    suspend fun updateBid(bidId: String, request: UpdateBidRequest): BidDto =
+        client.put("$BASE_URL/bids/$bidId") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    suspend fun voteBid(proposalId: String, request: VoteBidRequest): BidVoteDto =
+        client.post("$BASE_URL/proposals/$proposalId/vote") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    suspend fun selectBid(proposalId: String, request: SelectBidRequest): BidDto =
+        client.post("$BASE_URL/proposals/$proposalId/select-bid") { withAuth(); contentType(ContentType.Application.Json); setBody(request) }.body()
+
+    suspend fun completeProposal(proposalId: String) =
+        client.post("$BASE_URL/proposals/$proposalId/complete") { withAuth() }.body<Map<String, String>>()
+
+    suspend fun cancelProposal(proposalId: String) =
+        client.post("$BASE_URL/proposals/$proposalId/cancel") { withAuth() }.body<Map<String, String>>()
 }

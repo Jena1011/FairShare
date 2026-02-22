@@ -75,7 +75,7 @@ data class UpdateContractorRequest(
 
 @Serializable
 data class CreateBidRequest(
-    val proposalId: String,
+    val contractorId: String,
     val amount: Long,
     val description: String,
 )

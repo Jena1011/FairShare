@@ -15,6 +15,8 @@ import com.fairshare.shared.model.CreateProposalRequest
 import com.fairshare.shared.model.ExecutionType
 import com.fairshare.shared.model.IssueDto
 import com.fairshare.shared.model.ProposalDto
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,11 +40,14 @@ fun IssueDetailScreen(
     }
 
     LaunchedEffect(issueId) {
-        try {
-            issue = ApiClient.getIssue(issueId)
-            proposals = ApiClient.getProposals(issueId)
-        } catch (_: Exception) {}
-        loading = false
+        while (isActive) {
+            try {
+                issue = ApiClient.getIssue(issueId)
+                proposals = ApiClient.getProposals(issueId)
+            } catch (_: Exception) {}
+            loading = false
+            delay(30_000)
+        }
     }
 
     Scaffold(

@@ -12,4 +12,6 @@ data class BidDto(
     val status: BidStatus = BidStatus.PENDING,
     val voteCount: Int = 0,
     val createdAt: String,
+    val contractorDisplayName: String? = null,
+    val contractorType: String? = null,
 )
