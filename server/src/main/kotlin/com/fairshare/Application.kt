@@ -12,6 +12,9 @@ import io.ktor.server.netty.*
 import io.ktor.server.plugins.cors.routing.*
 
 fun main() {
+    // Force UTC to eliminate JDBC/Exposed timezone conversion issues
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+
     embeddedServer(Netty, port = 8080, host = "0.0.0.0") {
         module()
     }.start(wait = true)

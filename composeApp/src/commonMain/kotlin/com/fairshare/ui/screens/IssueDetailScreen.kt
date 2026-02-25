@@ -18,6 +18,9 @@ import com.fairshare.shared.model.ProposalDto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -234,7 +237,10 @@ private fun CreateProposalDialog(
                     fun toInstantStr(input: String): String {
                         val raw = if (input.contains("T")) input else "${input}T23:59:00"
                         val withSeconds = if (raw.matches(Regex(""".+T\d{2}:\d{2}$"""))) "${raw}:00" else raw
-                        return if (withSeconds.endsWith("Z")) withSeconds else "${withSeconds}Z"
+                        // Treat user input as local time, convert to UTC
+                        return LocalDateTime.parse(withSeconds)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toString()
                     }
                     val fundingDeadline = toInstantStr(deadlineInput)
                     val biddingDeadline = if (isOpenBid) toInstantStr(biddingDeadlineInput) else null
