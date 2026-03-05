@@ -7,4 +7,7 @@ sealed class Screen {
     data class Pledge(val proposalId: String) : Screen()
     data object Profile : Screen()
     data class SettlementResult(val proposalId: String) : Screen()
+    data object ContractorRegistration : Screen()
+    data class BidSubmission(val proposalId: String) : Screen()
+    data class BidList(val proposalId: String) : Screen()
 }

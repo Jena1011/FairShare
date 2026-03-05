@@ -103,3 +103,39 @@ PostgreSQL with Exposed ORM. Tables: `users`, `issues`, `proposals`, `pledges`. 
 ## Version Catalog
 
 All dependency versions are centralized in `gradle/libs.versions.toml`. Use version catalog references (e.g., `libs.ktor.server.core`) in `build.gradle.kts` files rather than hardcoding versions.
+
+## OpenSpec Workflow Rules
+
+This project uses OpenSpec (`openspec/`) to manage feature changes with the `spec-driven` schema.
+
+### Artifact Dependency Order
+
+```
+proposal → specs → design (optional) → tasks → [apply]
+```
+
+The system enforces dependencies: use `openspec status --change "<name>" --json` to check. A blocked artifact cannot be created.
+
+### Working Modes
+
+```
+需求明確 → /openspec-ff-change（一次建立所有 artifact）→ /openspec-apply-change
+需求模糊 → /openspec-explore → /openspec-new-change → /openspec-continue-change ×N → /openspec-apply-change
+```
+
+After implementation: `/openspec-verify-change` → `/openspec-sync-specs` → `/openspec-archive-change`
+
+### Rules
+
+1. **Use skills to create artifacts.** Use `/openspec-continue-change` (step-by-step) or `/openspec-ff-change` (all at once). NEVER manually create artifact files (proposal.md, specs/, design.md, tasks.md).
+2. **Never skip the specs artifact.** Specs are the formal requirements contract — they enable `/openspec-verify-change` (completeness/correctness checks) and `/openspec-sync-specs` on archive. Without specs, there is nothing to sync to main specs and no formal requirements for verification.
+3. **When splitting existing plans into multiple changes**, each change must still go through the full artifact flow. Use existing design documents as *input context* for `/openspec-continue-change`, not as a replacement for artifacts.
+4. **Archive does NOT auto-sync specs.** Always run `/openspec-sync-specs` before `/openspec-archive-change`.
+
+### Skip OpenSpec When
+
+- Bug fix restoring existing behavior
+- Typo, formatting, comments
+- Non-breaking dependency updates
+- Configuration changes
+- Tests for existing behavior

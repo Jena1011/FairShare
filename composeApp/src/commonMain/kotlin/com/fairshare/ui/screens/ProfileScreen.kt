@@ -11,6 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fairshare.data.ApiClient
 import com.fairshare.data.AuthManager
+import com.fairshare.shared.model.ContractorDto
+import com.fairshare.shared.model.ContractorType
 import com.fairshare.shared.model.IssueDto
 import com.fairshare.shared.model.PledgeDto
 import com.fairshare.shared.model.ProposalDto
@@ -19,20 +21,23 @@ import kotlinx.coroutines.awaitAll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
+fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}, onContractorRegistration: () -> Unit = {}) {
     var issues by remember { mutableStateOf<List<IssueDto>>(emptyList()) }
     var proposals by remember { mutableStateOf<List<ProposalDto>>(emptyList()) }
     var pledges by remember { mutableStateOf<List<PledgeDto>>(emptyList()) }
+    var contractors by remember { mutableStateOf<List<ContractorDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         val issuesDeferred = async { try { ApiClient.getMyIssues() } catch (_: Exception) { emptyList() } }
         val proposalsDeferred = async { try { ApiClient.getMyProposals() } catch (_: Exception) { emptyList() } }
         val pledgesDeferred = async { try { ApiClient.getMyPledges() } catch (_: Exception) { emptyList() } }
-        awaitAll(issuesDeferred, proposalsDeferred, pledgesDeferred)
+        val contractorsDeferred = async { try { ApiClient.getMyContractors() } catch (_: Exception) { emptyList() } }
+        awaitAll(issuesDeferred, proposalsDeferred, pledgesDeferred, contractorsDeferred)
         issues = issuesDeferred.await()
         proposals = proposalsDeferred.await()
         pledges = pledgesDeferred.await()
+        contractors = contractorsDeferred.await()
         loading = false
     }
 
@@ -133,6 +138,46 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit = {}) {
                         }
                     }
                     Spacer(Modifier.height(8.dp))
+                }
+
+                // My Contractors section
+                item {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider()
+                    Spacer(Modifier.height(16.dp))
+                    Text("我的接案身份", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (contractors.isEmpty()) {
+                    item { Text("尚未登記接案身份", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                items(contractors) { contractor ->
+                    val typeLabel = when (contractor.type) {
+                        ContractorType.INDIVIDUAL -> "個人"
+                        ContractorType.TEAM -> "團隊"
+                    }
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(contractor.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                AssistChip(onClick = {}, label = { Text(typeLabel) })
+                            }
+                            if (contractor.description.isNotBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(contractor.description, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                item {
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedButton(
+                        onClick = onContractorRegistration,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("登記接案身份")
+                    }
                 }
             }
         }

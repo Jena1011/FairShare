@@ -12,9 +12,15 @@ import androidx.compose.ui.unit.dp
 import com.fairshare.data.ApiClient
 import com.fairshare.data.AuthManager
 import com.fairshare.shared.model.CreateProposalRequest
+import com.fairshare.shared.model.ExecutionType
 import com.fairshare.shared.model.IssueDto
 import com.fairshare.shared.model.ProposalDto
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,11 +43,14 @@ fun IssueDetailScreen(
     }
 
     LaunchedEffect(issueId) {
-        try {
-            issue = ApiClient.getIssue(issueId)
-            proposals = ApiClient.getProposals(issueId)
-        } catch (_: Exception) {}
-        loading = false
+        while (isActive) {
+            try {
+                issue = ApiClient.getIssue(issueId)
+                proposals = ApiClient.getProposals(issueId)
+            } catch (_: Exception) {}
+            loading = false
+            delay(30_000)
+        }
     }
 
     Scaffold(
@@ -108,14 +117,23 @@ private fun CreateProposalDialog(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var deadlineInput by remember { mutableStateOf("") }
+    var executionType by remember { mutableStateOf(ExecutionType.PLATFORM_MANAGED) }
+    var biddingDeadlineInput by remember { mutableStateOf("") }
+    var votingDeadlineInput by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
     var dialogError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     val deadlineRegex = remember { Regex("""^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$""") }
     val isDeadlineValid = deadlineInput.isBlank() || deadlineRegex.matches(deadlineInput)
+    val isBiddingDeadlineValid = biddingDeadlineInput.isBlank() || deadlineRegex.matches(biddingDeadlineInput)
+    val isVotingDeadlineValid = votingDeadlineInput.isBlank() || deadlineRegex.matches(votingDeadlineInput)
+
+    val isOpenBid = executionType == ExecutionType.OPEN_BID
     val canSubmit = title.isNotBlank() && description.isNotBlank() && deadlineInput.isNotBlank()
         && isDeadlineValid && !submitting
+        && (!isOpenBid || (biddingDeadlineInput.isNotBlank() && isBiddingDeadlineValid
+        && votingDeadlineInput.isNotBlank() && isVotingDeadlineValid))
 
     AlertDialog(
         onDismissRequest = { if (!submitting) onDismiss() },
@@ -142,7 +160,7 @@ private fun CreateProposalDialog(
                 OutlinedTextField(
                     value = deadlineInput,
                     onValueChange = { deadlineInput = it },
-                    label = { Text("截止時間") },
+                    label = { Text("募資截止時間") },
                     placeholder = { Text("yyyy-MM-dd 或 yyyy-MM-ddTHH:mm") },
                     singleLine = true,
                     enabled = !submitting,
@@ -156,6 +174,52 @@ private fun CreateProposalDialog(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+
+                // Execution type selection
+                Text("執行方式", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = executionType == ExecutionType.PLATFORM_MANAGED,
+                            onClick = { executionType = ExecutionType.PLATFORM_MANAGED },
+                            enabled = !submitting,
+                        )
+                        Text("平台執行")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = executionType == ExecutionType.OPEN_BID,
+                            onClick = { executionType = ExecutionType.OPEN_BID },
+                            enabled = !submitting,
+                        )
+                        Text("公開招標")
+                    }
+                }
+
+                // Conditional deadline fields for OPEN_BID
+                if (isOpenBid) {
+                    OutlinedTextField(
+                        value = biddingDeadlineInput,
+                        onValueChange = { biddingDeadlineInput = it },
+                        label = { Text("招標截止時間") },
+                        placeholder = { Text("yyyy-MM-dd 或 yyyy-MM-ddTHH:mm") },
+                        singleLine = true,
+                        enabled = !submitting,
+                        isError = biddingDeadlineInput.isNotBlank() && !isBiddingDeadlineValid,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = votingDeadlineInput,
+                        onValueChange = { votingDeadlineInput = it },
+                        label = { Text("投票截止時間") },
+                        placeholder = { Text("yyyy-MM-dd 或 yyyy-MM-ddTHH:mm") },
+                        singleLine = true,
+                        enabled = !submitting,
+                        isError = votingDeadlineInput.isNotBlank() && !isVotingDeadlineValid,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
                 if (dialogError != null) {
                     Text(
                         dialogError!!,
@@ -170,12 +234,27 @@ private fun CreateProposalDialog(
                 onClick = {
                     submitting = true
                     dialogError = null
-                    val raw = if (deadlineInput.contains("T")) deadlineInput else "${deadlineInput}T23:59:00"
-                    val withSeconds = if (raw.matches(Regex(""".+T\d{2}:\d{2}$"""))) "${raw}:00" else raw
-                    val deadline = if (withSeconds.endsWith("Z")) withSeconds else "${withSeconds}Z"
+                    fun toInstantStr(input: String): String {
+                        val raw = if (input.contains("T")) input else "${input}T23:59:00"
+                        val withSeconds = if (raw.matches(Regex(""".+T\d{2}:\d{2}$"""))) "${raw}:00" else raw
+                        // Treat user input as local time, convert to UTC
+                        return LocalDateTime.parse(withSeconds)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toString()
+                    }
+                    val fundingDeadline = toInstantStr(deadlineInput)
+                    val biddingDeadline = if (isOpenBid) toInstantStr(biddingDeadlineInput) else null
+                    val votingDeadline = if (isOpenBid) toInstantStr(votingDeadlineInput) else null
                     scope.launch {
                         try {
-                            ApiClient.createProposal(issueId, CreateProposalRequest(title, description, deadline))
+                            ApiClient.createProposal(issueId, CreateProposalRequest(
+                                title = title,
+                                description = description,
+                                fundingDeadline = fundingDeadline,
+                                executionType = executionType,
+                                biddingDeadline = biddingDeadline,
+                                votingDeadline = votingDeadline,
+                            ))
                             onCreated()
                         } catch (e: Exception) {
                             dialogError = e.message ?: "建立失敗"
@@ -205,6 +284,10 @@ private fun CreateProposalDialog(
 
 @Composable
 private fun ProposalCard(proposal: ProposalDto, onClick: () -> Unit) {
+    val executionLabel = when (proposal.executionType) {
+        ExecutionType.PLATFORM_MANAGED -> "平台執行"
+        ExecutionType.OPEN_BID -> "公開招標"
+    }
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -212,8 +295,12 @@ private fun ProposalCard(proposal: ProposalDto, onClick: () -> Unit) {
                 AssistChip(onClick = {}, label = { Text(proposal.status.name) })
             }
             Spacer(Modifier.height(4.dp))
-            Text("支持者: ${proposal.supporterCount} | 期限: ${proposal.deadline.take(10)}",
-                style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = {}, label = { Text(executionLabel) })
+                Text("支持者: ${proposal.supporterCount} | 期限: ${proposal.fundingDeadline.take(10)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.align(Alignment.CenterVertically))
+            }
         }
     }
 }

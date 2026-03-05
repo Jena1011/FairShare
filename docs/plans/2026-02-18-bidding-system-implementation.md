@@ -12,6 +12,36 @@
 
 ---
 
+### ⚠️ 進度與命名更新（2026-02-19）
+
+**已完成的 Tasks**（via OpenSpec change `proposal-execution-type`）：
+- [x] Task 1（ProposalStatus enum）
+- [x] Task 2（ExecutionType, ContractorType, DTOs）
+- [x] Task 3（API request DTOs）
+- [x] Task 4（DB tables）
+- [x] Task 8（ProposalRepository 部分擴展）
+- [x] Task 12（ProposalRoutes executionType）
+- [x] Task 13（SettlementService 狀態轉換）
+- [x] Task 18（CreateProposalDialog + proposal card）
+
+**實作時的命名變更**（以下 code samples 尚未更新，以實際程式碼為準）：
+
+| 文件中 | 實際程式碼 |
+|--------|-----------|
+| `SUCCESS` | `FUNDED` |
+| `FAILED` | `FUNDING_FAILED` |
+| `deadline` | `fundingDeadline` |
+| `ORGANIZATION` | `TEAM` |
+| Contractor: `ownerId`, `name` | `userId`, `displayName` |
+| Bid: `plan`, `price` | `description`, `amount` |
+| BidVote: `voterId` | `userId` |
+| BidStatus 無 WITHDRAWN | 有 `WITHDRAWN` |
+| BidDto 有 contractorName 等 | BidDto 僅 voteCount，無嵌入 contractor 欄位 |
+
+**剩餘 Tasks**: 5-7, 9-11, 14-17, 19-24（將以 OpenSpec changes 推進）
+
+---
+
 ## Task 1: Extend ProposalStatus Enum (shared)
 
 **Files:**

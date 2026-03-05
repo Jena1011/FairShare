@@ -4,6 +4,7 @@ import com.fairshare.db.DatabaseFactory
 import com.fairshare.plugins.configureRouting
 import com.fairshare.plugins.configureSecurity
 import com.fairshare.repository.*
+import com.fairshare.service.BiddingService
 import com.fairshare.service.MockPaymentService
 import com.fairshare.service.SettlementService
 import com.fairshare.shared.model.*
@@ -50,7 +51,11 @@ class IntegrationTest {
         }
 
         configureSecurity()
-        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService)
+        val contractorRepository = ContractorRepository()
+        val bidRepository = BidRepository()
+        val bidVoteRepository = BidVoteRepository()
+        val biddingService = BiddingService(bidRepository, bidVoteRepository, proposalRepository, pledgeRepository, contractorRepository)
+        configureRouting(userRepository, issueRepository, proposalRepository, pledgeRepository, settlementService, contractorRepository, bidRepository, biddingService)
     }
 
     private fun ApplicationTestBuilder.jsonClient() = createClient {
@@ -101,7 +106,7 @@ class IntegrationTest {
         val response = client.post("/issues/$issueId/proposals") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
-            setBody(CreateProposalRequest(title = title, description = "Test proposal", deadline = "2026-12-31T23:59:59Z"))
+            setBody(CreateProposalRequest(title = title, description = "Test proposal", fundingDeadline = "2026-12-31T23:59:59Z"))
         }
         assertEquals(HttpStatusCode.Created, response.status)
         return response.body<ProposalDto>()
@@ -153,9 +158,9 @@ class IntegrationTest {
         assertEquals(HttpStatusCode.OK, settleResponse.status)
         val result = settleResponse.body<SettlementResultDto>()
 
-        // Step 6: Verify SUCCESS
+        // Step 6: Verify EXECUTING (PLATFORM_MANAGED default → EXECUTING on success)
         assertEquals(proposal.id, result.proposalId)
-        assertEquals(ProposalStatus.SUCCESS, result.status)
+        assertEquals(ProposalStatus.EXECUTING, result.status)
         assertEquals(30_000_000L, result.totalRaised)
         assertEquals(3, result.pledgeResults.size)
 
@@ -169,7 +174,7 @@ class IntegrationTest {
 
         // Verify proposal status in DB
         val finalProposal = client.get("/proposals/${proposal.id}").body<ProposalDto>()
-        assertEquals(ProposalStatus.SUCCESS, finalProposal.status)
+        assertEquals(ProposalStatus.EXECUTING, finalProposal.status)
         assertEquals(30_000_000L, finalProposal.totalRaised)
     }
 
@@ -199,11 +204,11 @@ class IntegrationTest {
         assertEquals(HttpStatusCode.OK, settleResponse.status)
         val result = settleResponse.body<SettlementResultDto>()
 
-        assertEquals(ProposalStatus.FAILED, result.status)
+        assertEquals(ProposalStatus.FUNDING_FAILED, result.status)
         assertEquals(0L, result.totalRaised)
 
         val finalProposal = client.get("/proposals/${proposal.id}").body<ProposalDto>()
-        assertEquals(ProposalStatus.FAILED, finalProposal.status)
+        assertEquals(ProposalStatus.FUNDING_FAILED, finalProposal.status)
     }
 
     @Test

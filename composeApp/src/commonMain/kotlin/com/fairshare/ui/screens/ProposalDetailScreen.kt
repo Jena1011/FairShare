@@ -10,6 +10,8 @@ import com.fairshare.data.ApiClient
 import com.fairshare.shared.model.ProposalDto
 import com.fairshare.shared.model.ProposalStatus
 import com.fairshare.shared.model.ProposalStatusDto
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 @Composable
 fun ProposalDetailScreen(
@@ -17,17 +19,21 @@ fun ProposalDetailScreen(
     onBack: () -> Unit,
     onPledgeClick: () -> Unit,
     onResultClick: () -> Unit,
+    onBidListClick: () -> Unit = {},
 ) {
     var proposal by remember { mutableStateOf<ProposalDto?>(null) }
     var status by remember { mutableStateOf<ProposalStatusDto?>(null) }
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(proposalId) {
-        try {
-            proposal = ApiClient.getProposal(proposalId)
-            status = ApiClient.getProposalStatus(proposalId)
-        } catch (_: Exception) {}
-        loading = false
+        while (isActive) {
+            try {
+                proposal = ApiClient.getProposal(proposalId)
+                status = ApiClient.getProposalStatus(proposalId)
+            } catch (_: Exception) {}
+            loading = false
+            delay(30_000)
+        }
     }
 
     Scaffold(topBar = {
@@ -55,6 +61,7 @@ fun ProposalDetailScreen(
                     Spacer(Modifier.height(16.dp))
                     when (p.status) {
                         ProposalStatus.FUNDING -> Button(onClick = onPledgeClick, Modifier.fillMaxWidth()) { Text("我要支持") }
+                        ProposalStatus.BIDDING -> Button(onClick = onBidListClick, Modifier.fillMaxWidth()) { Text("查看投標") }
                         else -> Button(onClick = onResultClick, Modifier.fillMaxWidth()) { Text("查看結算結果") }
                     }
                 }
