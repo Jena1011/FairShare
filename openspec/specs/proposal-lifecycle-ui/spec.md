@@ -1,10 +1,8 @@
 # proposal-lifecycle-ui Specification
 
 ## Purpose
-Update ProposalDetailScreen to display appropriate UI for all proposal lifecycle states, enabling navigation to bidding and voting screens and providing status-dependent action buttons.
-
+TBD - created by archiving change proposal-lifecycle-ui. Update Purpose after archive.
 ## Requirements
-
 ### Requirement: Execution type display
 ProposalDetailScreen SHALL display the proposal's executionType label.
 
@@ -12,9 +10,16 @@ ProposalDetailScreen SHALL display the proposal's executionType label.
 - **WHEN** user views a proposal with executionType OPEN_BID
 - **THEN** system displays "公開招標" label
 
-#### Scenario: SELF_EXECUTE proposal
-- **WHEN** user views a proposal with executionType SELF_EXECUTE
+#### Scenario: PLATFORM_MANAGED proposal
+- **WHEN** user views a proposal with executionType PLATFORM_MANAGED
 - **THEN** system displays "自行執行" label
+
+### Requirement: FUNDED status UI
+ProposalDetailScreen SHALL display a transitional message when proposal is in FUNDED status.
+
+#### Scenario: FUNDED status
+- **WHEN** user views a FUNDED proposal
+- **THEN** system displays "已達標，等待進入下一階段" message
 
 ### Requirement: FUNDING status UI
 ProposalDetailScreen SHALL display pledge-related UI when proposal is in FUNDING status.
@@ -74,3 +79,4 @@ ProposalDetailScreen SHALL show relevant deadlines based on the proposal's curre
 #### Scenario: Post-bidding shows deadlines as reference
 - **WHEN** proposal is in EXECUTING, COMPLETED, or CANCELLED status
 - **THEN** system displays original deadlines as read-only reference information
+
