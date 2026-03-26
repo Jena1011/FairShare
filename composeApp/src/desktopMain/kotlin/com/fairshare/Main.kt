@@ -30,6 +30,7 @@ fun main() = application {
                     onPledgeClick = { navigateTo(Screen.Pledge(screen.proposalId)) },
                     onResultClick = { navigateTo(Screen.SettlementResult(screen.proposalId)) },
                     onBidListClick = { navigateTo(Screen.BidList(screen.proposalId)) },
+                    onBidSubmissionClick = { navigateTo(Screen.BidSubmission(screen.proposalId)) },
                 )
                 is Screen.Pledge -> PledgeScreen(
                     proposalId = screen.proposalId, onBack = ::goBack,
